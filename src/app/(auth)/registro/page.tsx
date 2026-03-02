@@ -98,8 +98,15 @@ export default function RegistroPage() {
 
       router.push('/dashboard')
       router.refresh()
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao criar conta.'
+    } catch (err: unknown) {
+      let message = 'Erro ao criar conta.'
+      if (err && typeof err === 'object' && 'message' in err) {
+        message = String((err as { message: string }).message)
+      }
+      if (err && typeof err === 'object' && 'code' in err) {
+        message += ` (${(err as { code: string }).code})`
+      }
+      console.error('Registration error:', err)
       setError(message)
       setLoading(false)
     }
